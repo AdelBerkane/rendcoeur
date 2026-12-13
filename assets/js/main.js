@@ -2,6 +2,12 @@
 (function () {
     'use strict';
 
+    // Chaînes traduites, fournies par le PHP (views/layout.php).
+    var i18n = {};
+    try {
+        i18n = JSON.parse(document.getElementById('i18n').textContent) || {};
+    } catch (e) { /* bloc absent : valeurs par défaut */ }
+
     // Apparition douce des blocs au défilement.
     var blocks = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
@@ -18,24 +24,60 @@
         blocks.forEach(function (el) { el.classList.add('is-in'); });
     }
 
-    // Vidéo : le lecteur n'est chargé qu'au clic (performance et vie privée).
-    document.querySelectorAll('[data-video-embed]').forEach(function (frame) {
-        var play = frame.querySelector('.video__play');
-        if (!play) return;
-        play.addEventListener('click', function (event) {
-            event.preventDefault();
+    // Vidéo : rien n'est chargé depuis la plateforme (cookies) sans l'accord du visiteur.
+    // Le choix est gardé dans ce navigateur, par plateforme, et peut être retiré sous la vidéo.
+    // Sans stockage possible (navigation privée…), il ne vaut que pour la page en cours.
+    document.querySelectorAll('[data-video]').forEach(function (box) {
+        var key = 'rendcoeur.video-consent.' + box.getAttribute('data-video-provider');
+        var player = box.querySelector('[data-video-player]');
+
+        function stored() {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function store(value) {
+            try { localStorage.setItem(key, value); } catch (e) { /* choix non mémorisé */ }
+        }
+
+        function show(state, focus) {
+            if (state !== 'playing') player.replaceChildren();
+            box.setAttribute('data-state', state);
+            if (focus) {
+                var target = box.querySelector('.video__panel--' + state + ' button');
+                if (target) target.focus();
+            }
+        }
+
+        function play() {
             var iframe = document.createElement('iframe');
-            iframe.src = frame.getAttribute('data-video-embed');
-            iframe.title = frame.getAttribute('data-video-title') || 'Vidéo';
+            iframe.src = box.getAttribute('data-video-embed');
+            iframe.title = box.getAttribute('data-video-title') || i18n.videoTitle || '';
             iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
             iframe.allowFullscreen = true;
             iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-            frame.replaceChildren(iframe);
+            player.replaceChildren(iframe);
+            show('playing', false);
             iframe.focus();
+        }
+
+        box.addEventListener('click', function (event) {
+            var button = event.target.closest ? event.target.closest('button') : null;
+            if (!button) return;
+            if (button.hasAttribute('data-video-accept')) {
+                store('accepted');
+                play();
+            } else if (button.hasAttribute('data-video-play')) {
+                play();
+            } else if (button.hasAttribute('data-video-refuse') || button.hasAttribute('data-video-withdraw')) {
+                store('refused');
+                show('refused', true);
+            }
         });
+
+        var choice = stored();
+        show(choice === 'accepted' || choice === 'refused' ? choice : 'ask', false);
     });
 
-    // Projets en accordéon de bandes (/accordeon) : une bande ouverte, défilement automatique
+    // Projets en accordéon de bandes : une bande ouverte, défilement automatique
     // (arrêté au survol, au focus, avec le bouton pause, ou si l'utilisateur réduit les animations).
     document.querySelectorAll('[data-bandes]').forEach(function (zone) {
         var list = zone.querySelector('.bandes');

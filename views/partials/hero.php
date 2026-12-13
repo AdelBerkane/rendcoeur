@@ -1,5 +1,5 @@
 <?php /** @var array $hero */ ?>
-<section class="hero" aria-label="Présentation">
+<section class="hero" aria-label="<?= e(t('hero.label')) ?>">
     <div class="wrap hero__inner">
         <div class="hero__text">
             <h1 class="hero__title">Rend<span class="mark">coeur</span></h1>

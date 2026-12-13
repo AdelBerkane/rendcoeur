@@ -3,10 +3,12 @@
 namespace Services;
 
 use Core\Csrf;
+use Core\Lang;
 use Core\Session;
 
 /**
  * Formulaire de contact : état du formulaire pour la vue, anti-spam, validation, envoi.
+ * Messages au visiteur dans la langue de la page (Lang) ; l'email à l'artiste reste en français.
  */
 final class ContactService
 {
@@ -77,7 +79,7 @@ final class ContactService
         foreach (array_keys(self::MAX) as $field) {
             $value = $post[$field] ?? '';
             if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
-                $errors[$field] = 'Ce champ contient des caractères non valides.';
+                $errors[$field] = Lang::t('contact.error.encoding');
                 $value = '';
             }
             $data[$field] = trim(str_replace("\r\n", "\n", $value));
@@ -93,7 +95,7 @@ final class ContactService
         ]);
 
         if ($errors) {
-            throw new ValidationException($errors, 'Le message n’a pas été envoyé : merci de corriger les champs indiqués.');
+            throw new ValidationException($errors, Lang::t('contact.error.invalid'));
         }
 
         return $data;
@@ -102,10 +104,10 @@ final class ContactService
     private function checkName(string $nom): ?string
     {
         if ($nom === '') {
-            return 'Merci d’indiquer votre nom.';
+            return Lang::t('contact.error.name_empty');
         }
         if (mb_strlen($nom) > self::MAX['nom']) {
-            return str_replace('{max}', (string) self::MAX['nom'], 'Le nom ne doit pas dépasser {max} caractères.');
+            return Lang::t('contact.error.name_max', ['max' => self::MAX['nom']]);
         }
         return null;
     }
@@ -113,10 +115,10 @@ final class ContactService
     private function checkEmail(string $email): ?string
     {
         if ($email === '') {
-            return 'Merci d’indiquer votre adresse email.';
+            return Lang::t('contact.error.email_empty');
         }
         if (mb_strlen($email) > self::MAX['email'] || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return 'Cette adresse email ne semble pas valide.';
+            return Lang::t('contact.error.email');
         }
         return null;
     }
@@ -125,13 +127,13 @@ final class ContactService
     {
         $length = mb_strlen($message);
         if ($length === 0) {
-            return 'Merci d’écrire un message.';
+            return Lang::t('contact.error.msg_empty');
         }
         if ($length < self::MESSAGE_MIN) {
-            return str_replace('{min}', (string) self::MESSAGE_MIN, 'Le message doit faire au moins {min} caractères.');
+            return Lang::t('contact.error.msg_min', ['min' => self::MESSAGE_MIN]);
         }
         if ($length > self::MAX['message']) {
-            return str_replace('{max}', (string) self::MAX['message'], 'Le message ne doit pas dépasser {max} caractères.');
+            return Lang::t('contact.error.msg_max', ['max' => self::MAX['message']]);
         }
         return null;
     }
@@ -141,7 +143,10 @@ final class ContactService
     {
         $mailer = $this->mailer ??= new Mailer();
 
+        // Email en français pour l'artiste, quelle que soit la langue du visiteur.
+        $language = Lang::get() === 'en' ? 'anglais (/en)' : 'français (/)';
         $body = "Nouveau message depuis le formulaire de contact du site.\n\n"
+            . "Langue du visiteur : {$language}\n"
             . "Nom : {$data['nom']}\n"
             . "Email : {$data['email']}\n\n"
             . "Message :\n{$data['message']}\n";

@@ -22,7 +22,6 @@
     --gutter: clamp(16px, 4vw, 48px);
     --max: 1240px;
     --space-section: clamp(72px, 12vw, 160px);
-    --space-proj: clamp(72px, 10vw, 140px);
     --header-h: 64px;
 
     /* Logo : toujours carré, coins arrondis */
@@ -108,11 +107,24 @@ main:focus { outline: none; }
 .nav ul { display: flex; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
 .nav a { color: var(--c-encre); text-decoration: none; font: 600 .95rem var(--f-display); padding: 6px 0; }
 .nav a:hover { color: var(--c-rouge); }
+.nav { margin-left: auto; }
+
+/* Sélecteur de langue : lien vers la même page dans l'autre langue. */
+.lang-switch {
+    flex: none;
+    color: var(--c-encre); text-decoration: none;
+    font: 700 .8rem/1 var(--f-display); letter-spacing: .06em;
+    border: 1.5px solid var(--c-encre);
+    padding: 7px 9px;
+    transition: color .2s, border-color .2s;
+}
+.lang-switch:hover { color: var(--c-rouge); border-color: var(--c-rouge); }
 
 /* Sur téléphone, le menu défile horizontalement dans sa propre bande. */
 @media (max-width: 719px) {
     .site-header__inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 6px; }
-    .nav { width: 100%; overflow-x: auto; scrollbar-width: none; }
+    /* Ligne 1 : logo + langue ; ligne 2 : le menu. */
+    .nav { order: 1; width: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
     .nav::-webkit-scrollbar { display: none; }
     .nav ul { gap: 18px; }
     :root { --header-h: 104px; }
@@ -175,16 +187,7 @@ figcaption, .video__notice {
     color: var(--c-rouge);
 }
 
-/* ---------- Projets ---------- */
-.proj { display: grid; gap: 24px; margin-bottom: var(--space-proj); }
-.proj:last-child { margin-bottom: 0; }
-
-.proj__main img {
-    width: auto;
-    max-height: min(88svh, 1100px);
-    box-shadow: 0 1px 0 rgba(28, 25, 21, .08), 0 10px 24px -14px rgba(28, 25, 21, .35);
-}
-
+/* ---------- Projets : vignettes des panneaux ---------- */
 .proj__thumbs {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
     margin: 14px 0 0; padding: 0; list-style: none;
@@ -206,24 +209,7 @@ figcaption, .video__notice {
     }
 }
 
-.proj__text h3 {
-    margin: 0 0 14px;
-    font: 800 clamp(1.7rem, 4vw, 2.4rem)/1.05 var(--f-display);
-    font-stretch: 82%;
-}
-.proj__text { max-width: 60ch; }
-
-@media (min-width: 900px) {
-    .proj { grid-template-columns: repeat(12, 1fr); gap: 32px; align-items: start; }
-    .proj__media { grid-column: 1 / span 7; }
-    .proj__text  { grid-column: 9 / span 4; position: sticky; top: calc(var(--header-h) + 32px); }
-    .proj--flip .proj__media { grid-column: 6 / span 7; grid-row: 1; }
-    .proj--flip .proj__text  { grid-column: 1 / span 4; grid-row: 1; }
-    .proj--flip .proj__main img { margin-left: auto; }
-    .proj--text-only .proj__text { grid-column: 1 / span 8; position: static; }
-}
-
-/* ---------- Projets, variante accordéon de bandes (/accordeon) ----------
+/* ---------- Projets : accordéon de bandes ----------
    Une seule bande ouverte : elle prend le format de son image (--ratio, posé en PHP),
    plafonné pour que les bandes fermées gardent chacune --b-min. */
 .bandes {
@@ -371,30 +357,68 @@ figcaption, .video__notice {
 }
 
 /* ---------- Vidéo ---------- */
+/* Le cadre garde le format 16/9 mais grandit si le texte d'accord ne tient pas (téléphone). */
 .video__frame {
     position: relative;
     aspect-ratio: 16 / 9;
     background: var(--c-encre);
-    overflow: hidden;
     display: grid; place-items: center;
 }
-.video__poster {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%; object-fit: cover;
-    opacity: .6;
+.video__player { position: absolute; inset: 0; }
+.video__player:empty { display: none; }
+.video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Un seul panneau visible, selon data-state (voir views/partials/video.php). */
+.video__panel {
+    display: none;
+    max-width: 52ch;
+    padding: 24px var(--gutter);
+    text-align: center;
+    color: var(--c-papier);
+    font: 400 .95rem/1.5 var(--f-display);
 }
-.video__frame iframe,
-.video__frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video[data-state="nojs"] .video__panel--nojs,
+.video[data-state="ask"] .video__panel--ask,
+.video[data-state="refused"] .video__panel--refused,
+.video[data-state="accepted"] .video__panel--accepted { display: block; }
+.video__actions {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 12px 24px;
+    margin-top: 18px;
+}
+.video__panel--accepted .video__actions { margin-top: 0; }
+
 .video__play {
     position: relative;
     display: inline-flex; align-items: center; gap: 10px;
     background: var(--c-jaune); color: var(--c-encre);
     font: 700 1rem var(--f-display); text-decoration: none;
-    border-radius: 999px; padding: 16px 26px;
+    border: 0; border-radius: 999px; padding: 16px 26px;
+    cursor: pointer;
     transition: transform .2s var(--ease);
 }
 .video__play:hover { transform: scale(1.04); }
-.video__play:focus-visible { outline-color: var(--c-jaune); outline-offset: 4px; }
+.video__play:focus-visible,
+.video__link:focus-visible { outline-color: var(--c-jaune); outline-offset: 4px; }
+.video__link {
+    background: none; border: 0; padding: 4px 0;
+    font: 600 .95rem var(--f-display); color: var(--c-papier);
+    text-decoration: underline; text-underline-offset: .2em;
+    cursor: pointer;
+}
+.video__link:hover { color: var(--c-jaune); }
+
+/* Retrait de l'accord : seulement quand l'accord a été donné. */
+.video__notice--consent { display: none; }
+.video[data-state="accepted"] .video__notice--consent,
+.video[data-state="playing"] .video__notice--consent { display: block; }
+.video__withdraw {
+    background: none; border: 0; padding: 0;
+    font: inherit; color: inherit;
+    text-decoration: underline; text-underline-offset: .2em;
+    cursor: pointer;
+}
+.video__withdraw:hover { color: var(--c-encre); }
 
 /* ---------- Contact ---------- */
 .contact { display: grid; gap: 32px; }

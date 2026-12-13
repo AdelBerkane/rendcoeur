@@ -6,7 +6,7 @@ DirectoryIndex index.php
     RewriteEngine On
 
     # Code, config, données et sources : jamais servis directement.
-    RewriteRule ^(Core|Controller|Services|Models|views|config|database|storage|vendor|ghozi|\.claude|\.git)(/|$) - [F,L]
+    RewriteRule ^(Core|Controller|Services|Models|views|lang|config|database|storage|vendor|ghozi|\.claude|\.git)(/|$) - [F,L]
     RewriteRule ^(composer\.(json|lock)|routes\.php|dev-router\.php|README\.md)$ - [F,L]
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Projets en accordéon de bandes. Mêmes données que partials/projects.php.
+ * Section Projets : accordéon de bandes.
  *
  * - Bandes (role="tab") : une seule ouverte, elle prend le format réel de son image principale.
  *   Fermées : image recadrée et assombrie, titre à la verticale.
@@ -18,11 +18,11 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
     <div class="wrap">
         <header class="section-intro">
             <span class="section-intro__num" aria-hidden="true"><?= $number('projets') ?></span>
-            <h2 id="projets-titre">Projets</h2>
+            <h2 id="projets-titre"><?= e(t('projects.title')) ?></h2>
         </header>
 
         <div class="bandes-zone" data-bandes>
-            <div class="bandes" role="tablist" aria-label="Projets" style="--n: <?= count($items) ?>">
+            <div class="bandes" role="tablist" aria-label="<?= e(t('projects.title')) ?>" style="--n: <?= count($items) ?>">
                 <?php foreach ($items as $k => $project):
                     $id    = (int) $project['id'];
                     $title = trim((string) ($project['title'] ?? ''));
@@ -33,7 +33,7 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
                     <button type="button" class="bande<?= $open ? ' is-open' : '' ?>" role="tab"
                             id="bande-<?= $id ?>" aria-controls="bande-panneau-<?= $id ?>"
                             aria-selected="<?= $open ? 'true' : 'false' ?>" tabindex="<?= $open ? '0' : '-1' ?>"
-                            aria-label="<?= e($title !== '' ? $title : 'Projet ' . ($k + 1)) ?>"
+                            aria-label="<?= e($title !== '' ? $title : t('projects.untitled', ['n' => $k + 1])) ?>"
                             style="--ratio: <?= $ratio ?>">
                         <?= responsive_img($main['path'], '', '(min-width: 900px) 600px, 100vw', ['class' => 'bande__fond', 'draggable' => 'false']) ?>
                         <?= responsive_img($main['path'], '', '(min-width: 900px) 600px, 100vw', ['class' => 'bande__photo', 'draggable' => 'false']) ?>
@@ -46,8 +46,8 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
             </div>
 
             <button type="button" class="bandes__pause" data-bandes-pause hidden aria-pressed="false">
-                <span class="bandes__pause-on">Mettre en pause le défilement</span>
-                <span class="bandes__pause-off">Reprendre le défilement</span>
+                <span class="bandes__pause-on"><?= e(t('projects.pause')) ?></span>
+                <span class="bandes__pause-off"><?= e(t('projects.resume')) ?></span>
             </button>
 
             <div class="bandes-panneaux">
@@ -66,7 +66,7 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
                             <?php endif; ?>
                             <?= paragraphs($text) ?>
                             <?php // L'image principale est décorative dans la bande : sa description est donnée ici. ?>
-                            <p class="visually-hidden">Image principale : <?= e($main['alt'] ?? '') ?></p>
+                            <p class="visually-hidden"><?= e(t('projects.main_image', ['alt' => $main['alt'] ?? ''])) ?></p>
                         </div>
                         <?php if ($others): ?>
                             <ul class="proj__thumbs bande-panneau__images" role="list">

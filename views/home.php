@@ -1,27 +1,25 @@
 <?php
 /**
  * Page principale. Chaque section est un partiel qui ne dépend que de ses propres données.
+ * Les données arrivent déjà dans la langue de la page (anglais vide → français).
  *
  * @var array $hero
  * @var array $about
  * @var array $projects
  * @var array $video
  * @var array $contact
- * @var string|null $projectsPartial  'projects' (défaut) ou 'projects-accordion'
  */
 
-$projectsPartial = ($projectsPartial ?? null) === 'projects-accordion' ? 'projects-accordion' : 'projects';
-
-$aboutTitle = trim((string) ($about['title'] ?? '')) ?: 'À propos';
+$aboutTitle = trim((string) ($about['title'] ?? '')) ?: t('about.title');
 $hasAbout   = trim((string) ($about['text'] ?? '')) !== '';
-$hasVideo   = $video['embed'] !== null || $video['file_path'] !== null;
+$hasVideo   = $video['embed'] !== null;
 
 // Sections affichées, dans l'ordre : ancre => libellé. Numérotées 01, 02… à l'affichage.
 $sections = array_filter([
     'apropos' => $hasAbout ? $aboutTitle : null,
-    'projets' => $projects ? 'Projets' : null,
-    'video'   => $hasVideo ? 'Vidéo' : null,
-    'contact' => 'Contact',
+    'projets' => $projects ? t('projects.title') : null,
+    'video'   => $hasVideo ? t('video.title') : null,
+    'contact' => t('contact.title'),
 ]);
 $shared['nav'] = $sections;
 
@@ -33,7 +31,7 @@ if ($hasAbout) {
     require __DIR__ . '/partials/about.php';
 }
 if ($projects) {
-    require __DIR__ . '/partials/' . $projectsPartial . '.php';
+    require __DIR__ . '/partials/projects-accordion.php';
 }
 if ($hasVideo) {
     require __DIR__ . '/partials/video.php';

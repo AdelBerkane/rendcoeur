@@ -10,6 +10,25 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Chaîne d'interface dans la langue de la page (lang/<code>.php), {nom} remplacés par $vars.
+ * $lang force une autre langue (ex. le libellé du sélecteur de langue).
+ */
+function t(string $key, array $vars = [], ?string $lang = null): string
+{
+    return \Core\Lang::t($key, $vars, $lang);
+}
+
+/** Chemin → URL absolue (liens hreflang). Hôte de forme invalide → le chemin seul. */
+function absolute_url(string $path): string
+{
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    if (!preg_match('/^[a-z0-9.-]+(:\d{1,5})?$/i', $host)) {
+        return $path;
+    }
+    return (\Core\Session::isHttps() ? 'https' : 'http') . '://' . strtolower($host) . $path;
+}
+
 /** Texte brut avec retours à la ligne : paragraphes sur ligne vide, <br> sinon. */
 function paragraphs(?string $text): string
 {
