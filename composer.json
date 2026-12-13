@@ -1,0 +1,20 @@
+{
+    "name": "rendcoeur/site",
+    "description": "Site portfolio de Rendcoeur",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Core\\": "Core/",
+            "Controller\\": "Controller/",
+            "Services\\": "Services/",
+            "Models\\": "Models/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

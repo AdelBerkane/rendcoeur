@@ -1,0 +1,22 @@
+# Rendcoeur : racine web = racine du projet.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Code, config, données et sources : jamais servis directement.
+    RewriteRule ^(Core|Controller|Services|Models|views|config|database|storage|vendor|ghozi|\.claude|\.git)(/|$) - [F,L]
+    RewriteRule ^(composer\.(json|lock)|routes\.php|dev-router\.php|README\.md)$ - [F,L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Seuls les fichiers qui existent sont servis tels quels ; le reste passe par index.php.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpe?g|png|webp|woff2|css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
