@@ -7,10 +7,10 @@
  */
 
 $defaults = [
-    'host'     => '127.0.0.1',
-    'port'     => 3306,
-    'name'     => 'rendcoeur',
-    'user'     => 'root',
+    'host'     => '',
+    'port'     => '',
+    'name'     => '',
+    'user'     => '',
     'password' => '',
 ];
 

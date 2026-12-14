@@ -9,14 +9,14 @@
  */
 
 $defaults = [
-    'driver'     => 'log',
+    'driver'     => '',
     'host'       => '',
-    'port'       => 587,
-    'encryption' => 'tls',          // 'tls' (STARTTLS), 'ssl' ou ''
+    'port'       => ' ',
+    'encryption' => '',          // 'tls' (STARTTLS), 'ssl' ou ''
     'username'   => '',
     'password'   => '',
     'from_email' => '',
-    'from_name'  => 'Site Rendcoeur',
+    'from_name'  => '',
     'contact_to' => '',             // adresse de l'artiste qui reçoit les messages
 ];
 
