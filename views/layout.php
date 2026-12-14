@@ -10,7 +10,8 @@ use Core\Lang;
 
 $nav ??= [];
 $title = isset($pageTitle) ? t('meta.title_page', ['title' => $pageTitle]) : t('meta.title');
-$otherLang = Lang::other();
+$current = Lang::get();
+$social = social_links();
 
 // Chaînes dont le JavaScript a besoin (voir assets/js/main.js).
 $jsStrings = ['videoTitle' => t('video.title')];
@@ -55,9 +56,20 @@ $jsStrings = ['videoTitle' => t('video.title')];
                     </ul>
                 </nav>
             <?php endif; ?>
-            <?php // Libellés dans la langue de destination : « English version » / « Version française ». ?>
-            <a class="lang-switch" href="<?= e(Lang::alternate()) ?>" lang="<?= e($otherLang) ?>" hreflang="<?= e($otherLang) ?>"
-               aria-label="<?= e(t('lang.label', [], $otherLang)) ?>"><?= e(t('lang.code', [], $otherLang)) ?></a>
+            <?php // Sélecteur de langue : <details> fonctionne sans JS ; main.js ferme au clic extérieur / Échap. ?>
+            <details class="lang-menu" data-lang-menu>
+                <summary class="lang-menu__toggle">
+                    <span class="visually-hidden"><?= e(t('lang.menu')) ?></span>
+                    <span><?= e(t('lang.code')) ?></span>
+                    <svg class="lang-menu__caret" aria-hidden="true" focusable="false" width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                </summary>
+                <ul class="lang-menu__list">
+                    <?php foreach (Lang::SUPPORTED as $code): ?>
+                        <?php // Chaque langue est nommée dans sa propre langue : « Français », « English ». ?>
+                        <li><a href="<?= e(Lang::alternate($code)) ?>" lang="<?= e($code) ?>" hreflang="<?= e($code) ?>"<?= $code === $current ? ' aria-current="true"' : '' ?>><?= e(t('lang.name', [], $code)) ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
         </div>
     </header>
 
@@ -68,6 +80,17 @@ $jsStrings = ['videoTitle' => t('video.title')];
     <footer class="site-footer">
         <div class="wrap site-footer__inner">
             <img class="logo" src="<?= asset_url('assets/img/logo.png') ?>" alt="Rendcoeur" width="96" height="96" loading="lazy">
+            <?php if ($social): ?>
+                <ul class="social" aria-label="<?= e(t('social.label')) ?>">
+                    <?php foreach ($social as $network => $url): ?>
+                        <li>
+                            <a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e(t('social.' . $network)) ?>">
+                                <?= social_icon($network) ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
             <p><?= e(t('layout.footer', ['year' => date('Y')])) ?></p>
         </div>
     </footer>

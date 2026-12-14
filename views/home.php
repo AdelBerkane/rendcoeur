@@ -14,7 +14,7 @@ $aboutTitle = trim((string) ($about['title'] ?? '')) ?: t('about.title');
 $hasAbout   = trim((string) ($about['text'] ?? '')) !== '';
 $hasVideo   = $video['embed'] !== null;
 
-// Sections affichées, dans l'ordre : ancre => libellé. Numérotées 01, 02… à l'affichage.
+// Sections affichées, dans l'ordre : ancre => libellé.
 $sections = array_filter([
     'apropos' => $hasAbout ? $aboutTitle : null,
     'projets' => $projects ? t('projects.title') : null,
@@ -22,8 +22,6 @@ $sections = array_filter([
     'contact' => t('contact.title'),
 ]);
 $shared['nav'] = $sections;
-
-$number = fn(string $id): string => sprintf('%02d', array_search($id, array_keys($sections), true) + 1);
 
 require __DIR__ . '/partials/hero.php';
 

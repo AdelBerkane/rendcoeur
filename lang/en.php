@@ -5,8 +5,9 @@
  * Mêmes clés que lang/fr.php ; une clé absente ici s'affiche en français.
  */
 return [
-    'lang.code'  => 'EN',
-    'lang.label' => 'English version',
+    'lang.code' => 'EN',
+    'lang.name' => 'English',
+    'lang.menu' => 'Choose language, current language:',
 
     'meta.title'          => 'Rendcoeur · artist',
     'meta.title_page'     => '{title} · Rendcoeur',
@@ -14,6 +15,11 @@ return [
     'layout.skip_link'    => 'Skip to content',
     'layout.nav_label'    => 'Main navigation',
     'layout.footer'       => '© {year} Rendcoeur. All works are protected by copyright.',
+
+    'social.label'     => 'Social media',
+    'social.instagram' => 'Rendcoeur on Instagram (new tab)',
+    'social.facebook'  => 'Rendcoeur on Facebook (new tab)',
+    'social.linkedin'  => 'Rendcoeur on LinkedIn (new tab)',
 
     // PLACEHOLDER: provisional tagline and caption.
     'hero.label'     => 'Introduction',

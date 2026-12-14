@@ -8,7 +8,7 @@
     --c-papier: #F4EEE1;   /* fond */
     --c-encre:  #1C1915;   /* texte (15.2:1 sur papier) */
     --c-jaune:  #FFE14D;   /* surligneur, bouton vidéo ; jamais pour du texte */
-    --c-rouge:  #B8302A;   /* numéros de section, survols (5.2:1) */
+    --c-rouge:  #B8302A;   /* survols (5.2:1) */
     --c-bleu:   #2342A6;   /* liens, focus (7.6:1) */
     --c-gris:   #6A6153;   /* légendes, texte secondaire (5.3:1) */
     --c-trait:  #D9CFBC;   /* filets décoratifs */
@@ -109,16 +109,41 @@ main:focus { outline: none; }
 .nav a:hover { color: var(--c-rouge); }
 .nav { margin-left: auto; }
 
-/* Sélecteur de langue : lien vers la même page dans l'autre langue. */
-.lang-switch {
-    flex: none;
-    color: var(--c-encre); text-decoration: none;
+/* Sélecteur de langue : <details> déroulant (fonctionne sans JS). */
+.lang-menu { position: relative; flex: none; }
+.lang-menu__toggle {
+    display: flex; align-items: center; gap: 6px;
+    min-height: 36px;
+    color: var(--c-encre); cursor: pointer;
     font: 700 .8rem/1 var(--f-display); letter-spacing: .06em;
     border: 1.5px solid var(--c-encre);
-    padding: 7px 9px;
+    padding: 0 10px;
+    list-style: none;
     transition: color .2s, border-color .2s;
 }
-.lang-switch:hover { color: var(--c-rouge); border-color: var(--c-rouge); }
+.lang-menu__toggle::-webkit-details-marker { display: none; }
+.lang-menu__toggle:hover,
+.lang-menu[open] .lang-menu__toggle { color: var(--c-rouge); border-color: var(--c-rouge); }
+.lang-menu__caret { transition: transform .2s; }
+.lang-menu[open] .lang-menu__caret { transform: rotate(180deg); }
+.lang-menu__list {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 1;
+    min-width: 10rem; max-width: calc(100vw - 32px);
+    margin: 0; padding: 4px 0; list-style: none;
+    background: var(--c-papier);
+    border: 1.5px solid var(--c-encre);
+    box-shadow: 0 6px 18px rgba(28, 25, 21, .12);
+}
+.lang-menu__list a {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 14px;
+    color: var(--c-encre); text-decoration: none;
+    font: 600 .95rem var(--f-display);
+}
+.lang-menu__list a:hover { color: var(--c-rouge); }
+.lang-menu__list a:focus-visible { outline-offset: -3px; }
+.lang-menu__list a[aria-current="true"] { font-weight: 800; box-shadow: inset 4px 0 0 var(--c-rouge); }
+.lang-menu__list a[aria-current="true"]::after { content: "✓"; margin-left: auto; color: var(--c-rouge); }
 
 /* Sur téléphone, le menu défile horizontalement dans sa propre bande. */
 @media (max-width: 719px) {
@@ -160,12 +185,10 @@ figcaption, .video__notice {
 /* ---------- Sections ---------- */
 .section { padding-top: var(--space-section); }
 .section-intro {
-    display: flex; align-items: baseline; gap: 14px;
     border-top: 2px solid var(--c-encre);
     padding-top: 14px;
     margin-bottom: clamp(32px, 5vw, 64px);
 }
-.section-intro__num { font: 700 .9rem var(--f-display); color: var(--c-rouge); }
 .section-intro h1,
 .section-intro h2 {
     margin: 0;
@@ -472,6 +495,17 @@ figcaption, .video__notice {
 .site-footer__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; justify-content: space-between; }
 .site-footer .logo { width: 96px; height: 96px; }
 .site-footer a { color: var(--c-jaune); }
+.site-footer a:focus-visible { outline-color: var(--c-jaune); }
+
+/* Réseaux sociaux : seulement ceux remplis dans config/social.php. */
+.social { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.social a {
+    display: grid; place-items: center;
+    width: 44px; height: 44px;
+    border: 1.5px solid currentColor;
+    transition: background-color .2s, color .2s;
+}
+.social a:hover { background: var(--c-jaune); color: var(--c-encre); }
 
 .section--404 { min-height: 50vh; }
 
@@ -483,6 +517,7 @@ figcaption, .video__notice {
     html { scroll-behavior: auto; }
     .js .reveal { opacity: 1; transform: none; transition: none; }
     .paste, .video__play { transition: none; }
+    .lang-menu__toggle, .lang-menu__caret, .social a { transition: none; }
     .bande, .bande img, .bande__label, .bande__legende, .js .bande-panneau { transition: none; }
     .bandes.is-playing .bande.is-open::before { animation: none; }
 }

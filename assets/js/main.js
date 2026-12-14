@@ -8,6 +8,26 @@
         i18n = JSON.parse(document.getElementById('i18n').textContent) || {};
     } catch (e) { /* bloc absent : valeurs par défaut */ }
 
+    // Sélecteur de langue (<details>) : fermeture au clic extérieur et à Échap, aria-expanded à jour.
+    document.querySelectorAll('[data-lang-menu]').forEach(function (menu) {
+        var toggle = menu.querySelector('summary');
+        function sync() { toggle.setAttribute('aria-expanded', menu.open ? 'true' : 'false'); }
+
+        sync();
+        menu.addEventListener('toggle', sync);
+        document.addEventListener('click', function (event) {
+            if (menu.open && !menu.contains(event.target)) {
+                menu.open = false;
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && menu.open) {
+                menu.open = false;
+                toggle.focus();
+            }
+        });
+    });
+
     // Apparition douce des blocs au défilement.
     var blocks = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {

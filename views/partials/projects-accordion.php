@@ -8,7 +8,6 @@
  * - Sans JavaScript : la première bande est ouverte et tous les panneaux s'affichent à la suite.
  *
  * @var array    $projects  [{id, title?, text?, images: [{path, alt}]}]
- * @var callable $number
  */
 
 $items = array_values($projects);
@@ -16,7 +15,6 @@ $items = array_values($projects);
 <section class="section" id="projets" aria-labelledby="projets-titre">
     <div class="wrap">
         <header class="section-intro">
-            <span class="section-intro__num" aria-hidden="true"><?= $number('projets') ?></span>
             <h2 id="projets-titre"><?= e(t('projects.title')) ?></h2>
         </header>
 

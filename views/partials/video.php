@@ -10,7 +10,6 @@
  * - playing  : lecteur chargé, l'accord peut être retiré sous la vidéo.
  *
  * @var array    $video  {title?, embed: {provider, embed, watch}}
- * @var callable $number
  */
 $heading  = trim((string) ($video['title'] ?? '')) ?: t('video.title');
 $embed    = $video['embed'];
@@ -20,7 +19,6 @@ $play     = '<span aria-hidden="true">▶</span> ';
 <section class="section" id="video" aria-labelledby="video-titre">
     <div class="wrap">
         <header class="section-intro">
-            <span class="section-intro__num" aria-hidden="true"><?= $number('video') ?></span>
             <h2 id="video-titre"><?= e($heading) ?></h2>
         </header>
 

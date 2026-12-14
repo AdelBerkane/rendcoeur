@@ -2,7 +2,7 @@
 <section class="hero" aria-label="<?= e(t('hero.label')) ?>">
     <div class="wrap hero__inner">
         <div class="hero__text">
-            <h1 class="hero__title">Rend<span class="mark">coeur</span></h1>
+            <h1 class="hero__title">Rend<span class="mark">coeur0420</span></h1>
             <?php if (!empty($hero['tagline'])): ?>
                 <p class="hero__lede"><?= e($hero['tagline']) ?></p>
             <?php endif; ?>

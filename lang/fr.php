@@ -5,9 +5,10 @@
  * Une clé absente de lang/en.php s'affiche en français. Lues par t() / Lang::t().
  */
 return [
-    // Sélecteur de langue : décrit CETTE langue (affiché sur la page de l'autre langue).
-    'lang.code'  => 'FR',
-    'lang.label' => 'Version française',
+    // Sélecteur de langue. code et name décrivent CETTE langue (name s'affiche dans sa propre langue).
+    'lang.code' => 'FR',
+    'lang.name' => 'Français',
+    'lang.menu' => 'Choisir la langue, langue actuelle :',
 
     // Mise en page
     'meta.title'          => 'Rendcoeur · artiste',
@@ -16,6 +17,12 @@ return [
     'layout.skip_link'    => 'Aller au contenu',
     'layout.nav_label'    => 'Navigation principale',
     'layout.footer'       => '© {year} Rendcoeur. Toutes les œuvres sont protégées par le droit d’auteur.',
+
+    // Réseaux sociaux (pied de page) : une clé social.<réseau> par entrée de config/social.php.
+    'social.label'     => 'Réseaux sociaux',
+    'social.instagram' => 'Rendcoeur sur Instagram (nouvel onglet)',
+    'social.facebook'  => 'Rendcoeur sur Facebook (nouvel onglet)',
+    'social.linkedin'  => 'Rendcoeur sur LinkedIn (nouvel onglet)',
 
     // En-tête de page (pas en base). PLACEHOLDER : accroche et légende provisoires.
     'hero.label'     => 'Présentation',

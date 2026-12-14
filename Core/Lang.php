@@ -77,10 +77,10 @@ final class Lang
         return '/' . $lang . ($path === '/' ? '' : $path);
     }
 
-    /** La même page dans l'autre langue. */
-    public static function alternate(): string
+    /** La même page dans la langue $lang (par défaut l'autre langue) : sélecteur de langue, liens hreflang. */
+    public static function alternate(?string $lang = null): string
     {
-        return self::url(self::$path, self::other());
+        return self::url(self::$path, $lang ?? self::other());
     }
 
     /**

@@ -1,7 +1,6 @@
 <?php
 /**
- * @var array    $contact  voir ContactService::formState()
- * @var callable $number
+ * @var array $contact  voir ContactService::formState()
  */
 $errors = $contact['errors'];
 $old    = $contact['old'];
@@ -19,7 +18,6 @@ $error = fn(string $name): string => isset($errors[$name])
 <section class="section" id="contact" aria-labelledby="contact-titre">
     <div class="wrap">
         <header class="section-intro">
-            <span class="section-intro__num" aria-hidden="true"><?= $number('contact') ?></span>
             <h2 id="contact-titre"><?= e(t('contact.title')) ?></h2>
         </header>
 
