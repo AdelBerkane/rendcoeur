@@ -11,6 +11,35 @@ use Core\Lang;
 final class ProjectModel
 {
     /**
+     * Page d'édition : bandes ordonnées par position (flèches monter / descendre),
+     * chacune avec ses images ordonnées par la table de liaison project_images.
+     */
+    public const ADMIN = [
+        'table'    => 'projects',
+        'pk'       => 'id__project',
+        'order'    => 'position, id__project',
+        'label'    => 'Projets',
+        'summary'  => 'title',
+        'add'      => 'Ajouter un projet',
+        'new'      => 'Nouveau projet',
+        'untitled' => 'Projet sans titre',
+        'position' => 'position',
+        'images'   => [
+            'table'    => 'project_images',
+            'pk'       => 'id__project_image',
+            'owner'    => 'fkid__project',
+            'position' => 'position',
+            'label'    => 'Images',
+            'help'     => 'La première image est l’image principale de la bande, les suivantes sont les vignettes.',
+        ],
+        'fields'   => [
+            'title' => ['type' => 'line', 'label' => 'Titre', 'max' => 255, 'translatable' => true],
+            'text'  => ['type' => 'text', 'label' => 'Texte', 'max' => 65535, 'translatable' => true,
+                        'help' => 'Texte brut. Une ligne vide sépare deux paragraphes.'],
+        ],
+    ];
+
+    /**
      * Lecture publique, par position croissante. Anglais vide → français.
      *
      * @return array<int, array{id: int, position: int, title: ?string, text: ?string, images: array<int, array{path: string, alt: ?string}>}>
@@ -49,5 +78,22 @@ final class ProjectModel
             fn(array $project): array => $project + ['images' => $byProject[$project['id']] ?? []],
             $projects
         );
+    }
+
+    /**
+     * Colonnes brutes (fr et en, sans repli) et images liées, dans l'ordre d'affichage.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getAllRaw(): array
+    {
+        return AdminTable::withImages(self::ADMIN, AdminTable::all(self::ADMIN));
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function findRaw(int $id): ?array
+    {
+        $row = AdminTable::find(self::ADMIN, $id);
+        return $row === null ? null : AdminTable::withImages(self::ADMIN, [$row])[0];
     }
 }

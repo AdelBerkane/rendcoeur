@@ -247,6 +247,9 @@ figcaption, .video__notice {
 }
 /* Fermée : copie recadrée, désaturée et assombrie. Ouverte : l'image entière. */
 .bande__fond { filter: saturate(.35) brightness(.55); }
+/* Projet sans image : fond uni, plus clair une fois ouvert. */
+.bande__vide { position: absolute; inset: 0; background: var(--c-gris); transition: background-color 1s; }
+.bande.is-open .bande__vide { background: var(--c-trait); }
 .bande__photo { object-fit: contain; opacity: 0; }
 .bande.is-open .bande__photo { opacity: 1; }
 .bande.is-open .bande__fond { opacity: 0; }

@@ -1,7 +1,8 @@
 /.claude
 /ghozi
 /vendor
-/uploads
+/uploads/*
+!/uploads/.htaccess
 /storage/*
 !/storage/.gitkeep
 /config/*.local.php

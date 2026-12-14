@@ -26,13 +26,12 @@ final class HomeController
     {
         $lang = Lang::get();
 
-        // Seuls les projets qui ont au moins une image sur le disque entrent dans les bandes.
+        // Images absentes du disque retirées (jamais de <img> cassée) ; un projet sans image
+        // garde sa bande, avec un fond uni à la place de l'image.
         $projects = [];
         foreach (ProjectModel::getAll($lang) as $project) {
             $project['images'] = $this->existingImages($project['images']);
-            if ($project['images']) {
-                $projects[] = $project;
-            }
+            $projects[] = $project;
         }
 
         $hero = $this->hero();

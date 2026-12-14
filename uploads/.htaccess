@@ -1,0 +1,23 @@
+# Images envoyées depuis la page d'édition : uploads/<32 hex>.(jpg|png|webp).
+# Rien d'autre n'est servi, et aucun script n'est exécuté ici (ni PHP, ni SVG, ni HTML, ni JS).
+Options -Indexes -ExecCGI
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+
+# Liste blanche : seules les images au nom généré sont servies.
+Require all denied
+<FilesMatch "^[a-f0-9]{32}(-800)?\.(jpg|png|webp)$">
+    Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Content-Security-Policy "default-src 'none'; sandbox"
+</IfModule>

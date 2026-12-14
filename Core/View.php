@@ -18,6 +18,14 @@ final class View
         echo $page;
     }
 
+    /** Rend views/<name>.php seul, sans layout, et renvoie le HTML (ex. un élément de /edit en JSON). */
+    public static function fetch(string $name, array $data = []): string
+    {
+        require_once __DIR__ . '/../views/helpers.php';
+
+        return self::capture($name, $data)[0];
+    }
+
     /** @return array{0: string, 1: array} */
     private static function capture(string $__view, array $__data): array
     {

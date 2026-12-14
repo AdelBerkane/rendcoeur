@@ -73,4 +73,8 @@ return [
     '404.text'  => 'Cette page n’existe pas ou a été déplacée.',
     '404.back'  => 'Retour à l’accueil',
     'error.method_not_allowed' => 'Méthode non autorisée.',
+
+    // Maintenance (interrupteur de la page d'édition ou config/maintenance.php)
+    'maintenance.title' => 'Site en maintenance',
+    'maintenance.text'  => 'Le site est en cours de mise à jour. Merci de revenir un peu plus tard.',
 ];

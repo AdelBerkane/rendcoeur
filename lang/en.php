@@ -65,4 +65,7 @@ return [
     '404.text'  => 'This page does not exist or has been moved.',
     '404.back'  => 'Back to the home page',
     'error.method_not_allowed' => 'Method not allowed.',
+
+    'maintenance.title' => 'Site under maintenance',
+    'maintenance.text'  => 'The site is being updated. Please come back a little later.',
 ];

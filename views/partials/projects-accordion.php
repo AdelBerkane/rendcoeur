@@ -3,7 +3,7 @@
  * Section Projets : accordéon de bandes.
  *
  * - Bandes (role="tab") : une seule ouverte, elle prend le format réel de son image principale.
- *   Fermées : image recadrée et assombrie, titre à la verticale.
+ *   Fermées : image recadrée et assombrie, titre à la verticale. Projet sans image : fond uni.
  * - Sous les bandes, un panneau par projet (role="tabpanel") : titre, texte, autres images.
  * - Sans JavaScript : la première bande est ouverte et tous les panneaux s'affichent à la suite.
  *
@@ -11,8 +11,7 @@
  * @var callable $number
  */
 
-// Seuls les projets avec une image entrent dans les bandes.
-$items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'])));
+$items = array_values($projects);
 ?>
 <section class="section" id="projets" aria-labelledby="projets-titre">
     <div class="wrap">
@@ -26,8 +25,8 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
                 <?php foreach ($items as $k => $project):
                     $id    = (int) $project['id'];
                     $title = trim((string) ($project['title'] ?? ''));
-                    $main  = $project['images'][0];
-                    $ratio = image_ratio($main['path']) ?? 0.75;
+                    $main  = $project['images'][0] ?? null;
+                    $ratio = ($main ? image_ratio($main['path']) : null) ?? 0.75;
                     $open  = $k === 0;
                 ?>
                     <button type="button" class="bande<?= $open ? ' is-open' : '' ?>" role="tab"
@@ -35,8 +34,12 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
                             aria-selected="<?= $open ? 'true' : 'false' ?>" tabindex="<?= $open ? '0' : '-1' ?>"
                             aria-label="<?= e($title !== '' ? $title : t('projects.untitled', ['n' => $k + 1])) ?>"
                             style="--ratio: <?= $ratio ?>">
-                        <?= responsive_img($main['path'], '', '(min-width: 900px) 600px, 100vw', ['class' => 'bande__fond', 'draggable' => 'false']) ?>
-                        <?= responsive_img($main['path'], '', '(min-width: 900px) 600px, 100vw', ['class' => 'bande__photo', 'draggable' => 'false']) ?>
+                        <?php if ($main): ?>
+                            <?= responsive_img($main['path'], '', '(min-width: 900px) 600px, 100vw', ['class' => 'bande__fond', 'draggable' => 'false']) ?>
+                            <?= responsive_img($main['path'], '', '(min-width: 900px) 600px, 100vw', ['class' => 'bande__photo', 'draggable' => 'false']) ?>
+                        <?php else: ?>
+                            <span class="bande__vide" aria-hidden="true"></span>
+                        <?php endif; ?>
                         <?php if ($title !== ''): ?>
                             <span class="bande__label" aria-hidden="true"><?= e($title) ?></span>
                             <span class="bande__legende" aria-hidden="true"><?= e($title) ?></span>
@@ -55,7 +58,7 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
                     $id     = (int) $project['id'];
                     $title  = trim((string) ($project['title'] ?? ''));
                     $text   = trim((string) ($project['text'] ?? ''));
-                    $main   = $project['images'][0];
+                    $main   = $project['images'][0] ?? null;
                     $others = array_slice($project['images'], 1);
                 ?>
                     <div class="bande-panneau<?= $k === 0 ? ' is-active' : '' ?>" role="tabpanel"
@@ -66,7 +69,9 @@ $items = array_values(array_filter($projects, fn(array $p) => !empty($p['images'
                             <?php endif; ?>
                             <?= paragraphs($text) ?>
                             <?php // L'image principale est décorative dans la bande : sa description est donnée ici. ?>
-                            <p class="visually-hidden"><?= e(t('projects.main_image', ['alt' => $main['alt'] ?? ''])) ?></p>
+                            <?php if ($main): ?>
+                                <p class="visually-hidden"><?= e(t('projects.main_image', ['alt' => $main['alt'] ?? ''])) ?></p>
+                            <?php endif; ?>
                         </div>
                         <?php if ($others): ?>
                             <ul class="proj__thumbs bande-panneau__images" role="list">
