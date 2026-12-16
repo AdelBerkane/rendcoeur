@@ -6,13 +6,13 @@
  * @var array $hero
  * @var array $about
  * @var array $projects
- * @var array $video
+ * @var array|null $video  null = pas de vidéo pour cette langue (section, menu et ancre #video absents)
  * @var array $contact
  */
 
 $aboutTitle = trim((string) ($about['title'] ?? '')) ?: t('about.title');
 $hasAbout   = trim((string) ($about['text'] ?? '')) !== '';
-$hasVideo   = $video['embed'] !== null;
+$hasVideo   = $video !== null;
 
 // Sections affichées, dans l'ordre : ancre => libellé.
 $sections = array_filter([

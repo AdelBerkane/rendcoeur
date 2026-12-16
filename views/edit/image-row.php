@@ -33,7 +33,7 @@ $isOriginal = $path !== null && !str_starts_with($path, ImageUploadService::DIR 
         <?php elseif (!$isNew): ?>
             <span class="badge badge--warn">Fichier introuvable</span>
         <?php else: ?>
-            <span class="image-row__empty">Nouvelle image</span>
+            <span class="image-row__empty"><?= $linked ? 'Nouvelle image' : 'Aucune image' ?></span>
         <?php endif; ?>
         <?php if ($linked): ?>
             <span class="image-row__main">Principale</span>
@@ -42,7 +42,7 @@ $isOriginal = $path !== null && !str_starts_with($path, ImageUploadService::DIR 
 
     <div class="image-row__fields">
         <div class="field" data-field="<?= e($fileName) ?>">
-            <label for="<?= e($base) ?>-fichier"><?= $isNew ? 'Fichier' : 'Remplacer le fichier' ?><?= $isNew ? ' <span class="req" aria-hidden="true">*</span>' : '' ?></label>
+            <label for="<?= e($base) ?>-fichier"><?= $isNew ? 'Fichier' : 'Remplacer le fichier' ?><?= $isNew && $linked ? ' <span class="req" aria-hidden="true">*</span>' : '' ?></label>
             <input type="file" id="<?= e($base) ?>-fichier" name="<?= e($fileName) ?>" accept="image/jpeg,image/png,image/webp"
                    aria-describedby="<?= e($base) ?>-fichier-erreur"<?= $isNew && $linked ? ' required' : '' ?> data-image-file>
             <p class="field__error" id="<?= e($base) ?>-fichier-erreur" hidden></p>

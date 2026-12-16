@@ -5,6 +5,7 @@ namespace Controller;
 use Core\Lang;
 use Core\View;
 use Models\BiographyModel;
+use Models\HeroModel;
 use Models\ProjectModel;
 use Models\VideoModel;
 use Services\ContactService;
@@ -12,7 +13,7 @@ use Services\VideoEmbed;
 
 /**
  * Page principale (/ et /en), publique et en lecture seule.
- * Le contenu vient de la base dans la langue de la page ; l'en-tête (hero) vient de lang/*.php.
+ * Le contenu vient de la base dans la langue de la page (anglais vide → français).
  */
 final class HomeController
 {
@@ -34,20 +35,13 @@ final class HomeController
             $projects[] = $project;
         }
 
-        $hero = $this->hero();
-        if ($hero['image_path'] !== null && !$this->fileExists($hero['image_path'])) {
-            $hero['image_path'] = null;
-        }
-
-        // Vidéo de la langue, sinon la française. Lien absent ou non reconnu : section masquée.
+        // Vidéo de la langue, sinon la française. Pas de lien ou lien non reconnu : null, section masquée.
         $video = VideoModel::get($lang);
-        $video = [
-            'title' => $video['title'] ?? null,
-            'embed' => VideoEmbed::fromUrl($video['url'] ?? null),
-        ];
+        $embed = VideoEmbed::fromUrl($video['url'] ?? null);
+        $video = $embed === null ? null : ['title' => $video['title'] ?? null, 'embed' => $embed];
 
         return [
-            'hero'     => $hero,
+            'hero'     => $this->hero($lang),
             'about'    => BiographyModel::get($lang) ?? ['title' => null, 'text' => ''],
             'projects' => $projects,
             'video'    => $video,
@@ -55,14 +49,29 @@ final class HomeController
         ];
     }
 
-    /** En-tête de page : phrase d'accroche et image principale (pas en base). */
-    private function hero(): array
+    /**
+     * En-tête de page (table heroes). Pas de ligne ou champ vide : titre par défaut t('hero.title'),
+     * pas d'accroche, de légende ni d'image. Fichier absent du disque : pas d'image (jamais de <img> cassée).
+     */
+    private function hero(string $lang): array
     {
+        $row = HeroModel::get($lang) ?? [];
+        $text = static function (string $key) use ($row): ?string {
+            $value = trim((string) ($row[$key] ?? ''));
+            return $value === '' ? null : $value;
+        };
+
+        $path = $text('image_path');
+        if ($path !== null && !$this->fileExists($path)) {
+            $path = null;
+        }
+
         return [
-            'tagline'    => Lang::t('hero.tagline'),
-            'image_path' => 'assets/img/img-7171.jpg',
-            'image_alt'  => Lang::t('hero.image_alt'),
-            'caption'    => Lang::t('hero.caption'),
+            'title'      => $text('title') ?? Lang::t('hero.title'),
+            'text'       => $text('text'),
+            'caption'    => $text('caption'),
+            'image_path' => $path,
+            'image_alt'  => $path === null ? null : (string) ($row['image_alt'] ?? ''),
         ];
     }
 

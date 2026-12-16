@@ -97,8 +97,88 @@
         show(choice === 'accepted' || choice === 'refused' ? choice : 'ask', false);
     });
 
+    function fill(template, vars) {
+        return String(template || '').replace(/\{(\w+)\}/g, function (all, name) {
+            return name in vars ? vars[name] : all;
+        });
+    }
+
+    // Visionneuse d'images (<dialog> natif) : Échap et clic hors de l'image ferment, flèches pour
+    // l'image précédente / suivante, le focus revient sur l'élément qui l'a ouverte.
+    // Navigateur sans <dialog> : null, les liens mènent simplement au fichier image.
+    var lightbox = (function () {
+        var dialog = document.querySelector('[data-lightbox]');
+        if (!dialog || typeof dialog.showModal !== 'function') return null;
+
+        var img = dialog.querySelector('[data-lightbox-img]');
+        var altBox = dialog.querySelector('[data-lightbox-alt]');
+        var count = dialog.querySelector('[data-lightbox-count]');
+        var status = dialog.querySelector('[data-lightbox-status]');
+        var prev = dialog.querySelector('[data-lightbox-prev]');
+        var next = dialog.querySelector('[data-lightbox-next]');
+        var items = [], index = 0, opener = null, onClose = null;
+
+        function show(i) {
+            index = (i + items.length) % items.length;
+            var item = items[index];
+            var vars = { n: index + 1, total: items.length, alt: item.alt };
+            img.src = item.src;
+            img.alt = item.alt;
+            altBox.textContent = item.alt;
+            count.textContent = items.length > 1 ? fill(i18n.lightboxCount, vars) : '';
+            status.textContent = items.length > 1
+                ? fill(item.alt ? i18n.lightboxStatusAlt : i18n.lightboxStatus, vars)
+                : '';
+        }
+
+        prev.addEventListener('click', function () { show(index - 1); });
+        next.addEventListener('click', function () { show(index + 1); });
+        dialog.querySelector('[data-lightbox-close]').addEventListener('click', function () { dialog.close(); });
+        dialog.addEventListener('click', function (event) {
+            // Fond (le <dialog> lui-même) ou marge autour de l'image : fermeture.
+            if (event.target === dialog || event.target.classList.contains('lightbox__figure')) dialog.close();
+        });
+        dialog.addEventListener('keydown', function (event) {
+            if (items.length < 2) return;
+            if (event.key === 'ArrowLeft') show(index - 1);
+            else if (event.key === 'ArrowRight') show(index + 1);
+            else return;
+            event.preventDefault();
+        });
+        dialog.addEventListener('close', function () {
+            document.documentElement.classList.remove('has-lightbox');
+            img.removeAttribute('src');
+            if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+            var done = onClose;
+            opener = onClose = null;
+            if (done) done();
+        });
+
+        return {
+            // items : [{src, alt}] ; from : élément qui reprend le focus ; closed : appelé à la fermeture.
+            open: function (list, start, from, closed) {
+                if (!list.length) return;
+                items = list;
+                opener = from;
+                onClose = closed || null;
+                prev.hidden = next.hidden = list.length < 2;
+                show(start);
+                document.documentElement.classList.add('has-lightbox');
+                dialog.showModal();
+            }
+        };
+    })();
+
+    // Images d'un projet pour la visionneuse : image principale puis vignettes, dans l'ordre du panneau.
+    function lightboxItems(panel) {
+        if (!panel) return [];
+        return Array.prototype.map.call(panel.querySelectorAll('[data-lightbox-item]'), function (link) {
+            return { src: link.getAttribute('href'), alt: link.getAttribute('data-alt') || '', link: link };
+        });
+    }
+
     // Projets en accordéon de bandes : une bande ouverte, défilement automatique
-    // (arrêté au survol, au focus, avec le bouton pause, ou si l'utilisateur réduit les animations).
+    // (arrêté au survol, au focus, avec le bouton pause, pendant la visionneuse, ou si l'utilisateur réduit les animations).
     document.querySelectorAll('[data-bandes]').forEach(function (zone) {
         var list = zone.querySelector('.bandes');
         var tabs = Array.prototype.slice.call(zone.querySelectorAll('.bande'));
@@ -107,12 +187,15 @@
 
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
         var delay = (parseFloat(getComputedStyle(list).getPropertyValue('--b-duree')) || 4.5) * 1000;
-        var current = 0, timer = null, held = false, stopped = false, visible = false;
+        var current = 0, timer = null, held = false, stopped = false, visible = false, boxed = false;
+        var openedAt = 0; // une bande qui vient de s'ouvrir (survol, toucher) ne lance pas la visionneuse au même clic
 
         function panelOf(tab) { return document.getElementById(tab.getAttribute('aria-controls')); }
 
         function open(i, focus) {
-            current = (i + tabs.length) % tabs.length;
+            var target = (i + tabs.length) % tabs.length;
+            if (target !== current) openedAt = Date.now();
+            current = target;
             tabs.forEach(function (tab, j) {
                 var on = j === current;
                 tab.classList.toggle('is-open', on);
@@ -125,7 +208,7 @@
             schedule();
         }
 
-        function canPlay() { return !reduce.matches && !stopped && !held && visible; }
+        function canPlay() { return !reduce.matches && !stopped && !held && !boxed && visible; }
 
         function schedule() {
             clearTimeout(timer);
@@ -138,9 +221,33 @@
 
         function tabOf(node) { return node && node.closest ? node.closest('.bande') : null; }
 
+        // Visionneuse ouverte : défilement en pause, repris à la fermeture.
+        function enlarge(items, start, from) {
+            if (!lightbox || !items.length) return;
+            boxed = true;
+            schedule();
+            lightbox.open(items, start, from, function () { boxed = false; schedule(); });
+        }
+
+        // Bande fermée : elle s'ouvre. Bande déjà ouverte (clic, Entrée, Espace) : visionneuse sur son image principale.
         list.addEventListener('click', function (e) {
             var tab = tabOf(e.target);
-            if (tab) open(tabs.indexOf(tab), false);
+            if (!tab) return;
+            var i = tabs.indexOf(tab);
+            var settled = e.detail === 0 || Date.now() - openedAt > 600; // e.detail 0 = clavier
+            if (i === current && settled) enlarge(lightboxItems(panelOf(tab)), 0, tab);
+            else open(i, false);
+        });
+
+        // Lien « Agrandir l'image principale » et vignettes du panneau.
+        zone.addEventListener('click', function (e) {
+            var link = e.target.closest ? e.target.closest('[data-lightbox-item]') : null;
+            if (!link || !lightbox || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            var items = lightboxItems(link.closest('[data-lightbox-group]'));
+            var start = items.map(function (item) { return item.link; }).indexOf(link);
+            if (start < 0) return;
+            e.preventDefault();
+            enlarge(items, start, link);
         });
         list.addEventListener('mouseover', function (e) {
             var tab = tabOf(e.target);

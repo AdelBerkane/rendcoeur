@@ -216,6 +216,8 @@ figcaption, .video__notice {
     margin: 14px 0 0; padding: 0; list-style: none;
 }
 .proj__thumbs img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.paste__lien { display: block; cursor: zoom-in; }
+.paste__lien:focus-visible { outline-offset: 4px; }
 
 /* Les vignettes sont légèrement de travers, comme des affiches collées. */
 .paste {
@@ -261,6 +263,16 @@ figcaption, .video__notice {
     cursor: default;
 }
 .bande:focus-visible { outline-offset: -3px; outline-color: var(--c-jaune); }
+/* Bande ouverte avec image : l'activer ouvre la visionneuse (JS). L'icône n'est qu'un indice visuel. */
+.js .bande--image.is-open { cursor: zoom-in; }
+.bande__agrandir {
+    position: absolute; top: 12px; right: 12px; z-index: 1;
+    display: none; place-items: center;
+    width: 36px; height: 36px;
+    background: rgba(28, 25, 21, .6); color: var(--c-papier);
+    pointer-events: none;
+}
+.js .bande.is-open .bande__agrandir { display: grid; }
 
 .bande img {
     position: absolute; inset: 0;
@@ -350,6 +362,7 @@ figcaption, .video__notice {
     font: 800 clamp(1.7rem, 4vw, 2.4rem)/1.05 var(--f-display); font-stretch: 82%;
 }
 .bande-panneau__texte { max-width: 60ch; }
+.bande-panneau__agrandir { font: 600 .9rem var(--f-display); }
 .bande-panneau__images { margin-top: 0; }
 
 @media (min-width: 900px) {
@@ -374,6 +387,66 @@ figcaption, .video__notice {
         font-size: .7rem;
     }
     .bande__legende { inset-inline: 14px; bottom: 12px; }
+}
+
+/* ---------- Visionneuse (images d'un projet) ----------
+   <dialog> plein écran : le fond et la marge autour de l'image ferment au clic. */
+.has-lightbox { overflow: hidden; }
+.lightbox {
+    width: 100%; height: 100%;
+    max-width: none; max-height: none;
+    margin: 0; padding: 72px clamp(16px, 8vw, 96px) 24px;
+    border: 0;
+    background: transparent;
+    color: var(--c-papier);
+}
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(28, 25, 21, .94); }
+.lightbox__figure {
+    display: grid; justify-items: center; gap: 12px;
+    max-width: 100%; max-height: 100%;
+}
+.lightbox__img {
+    width: auto; height: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 160px);
+    object-fit: contain;
+}
+@supports (height: 100dvh) {
+    .lightbox__img { max-height: calc(100dvh - 160px); }
+}
+.lightbox__caption {
+    margin: 0; max-width: 70ch;
+    text-align: center;
+    color: var(--c-papier);
+}
+.lightbox__count { margin-left: .75em; color: var(--c-trait); white-space: nowrap; }
+.lightbox__btn {
+    position: fixed; z-index: 1;
+    display: grid; place-items: center;
+    width: 48px; height: 48px;
+    padding: 0; border: 0;
+    background: var(--c-papier); color: var(--c-encre);
+    font: 400 2rem/1 var(--f-display);
+    cursor: pointer;
+}
+.lightbox__btn:hover { background: var(--c-jaune); }
+.lightbox__btn:focus-visible { outline-color: var(--c-jaune); }
+.lightbox__btn[hidden] { display: none; }
+.lightbox__close { top: 12px; right: 12px; }
+.lightbox__prev,
+.lightbox__next { top: 50%; transform: translateY(-50%); }
+.lightbox__prev { left: 12px; }
+.lightbox__next { right: 12px; }
+/* Téléphone : flèches en bas, l'image garde toute la largeur. */
+@media (max-width: 719px) {
+    .lightbox { padding: 72px 16px 80px; }
+    .lightbox__img { max-height: calc(100vh - 200px); }
+    @supports (height: 100dvh) {
+        .lightbox__img { max-height: calc(100dvh - 200px); }
+    }
+    .lightbox__prev,
+    .lightbox__next { top: auto; bottom: 16px; transform: none; }
 }
 
 .visually-hidden {

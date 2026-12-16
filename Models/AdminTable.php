@@ -114,14 +114,6 @@ final class AdminTable
         )->rowCount() > 0;
     }
 
-    public static function deleteBy(array $def, string $column, string $value): void
-    {
-        Database::query(
-            'delete from ' . self::identifier($def['table']) . ' where ' . self::column($def, $column) . ' = ?',
-            [$value]
-        );
-    }
-
     /** Position d'un nouvel élément : après le dernier. */
     public static function nextPosition(array $def): int
     {

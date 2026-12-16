@@ -21,11 +21,8 @@ return [
     'social.facebook'  => 'Rendcoeur on Facebook (new tab)',
     'social.linkedin'  => 'Rendcoeur on LinkedIn (new tab)',
 
-    // PLACEHOLDER: provisional tagline and caption.
-    'hero.label'     => 'Introduction',
-    'hero.tagline'   => 'Murals, collages, linocut and embroidery, between tentacles and calligraphy.',
-    'hero.image_alt' => 'The artist crouching in front of the yellow mural: a Hand of Fatima surrounded by tentacles.',
-    'hero.caption'   => 'Mural, 2.9 × 2.3 m',
+    'hero.label' => 'Introduction',
+    'hero.title' => 'Rend[coeur0420]',
 
     'about.title'    => 'About',
     'projects.title' => 'Projects',
@@ -36,6 +33,17 @@ return [
     'projects.main_image' => 'Main image: {alt}',
     'projects.pause'      => 'Pause the slideshow',
     'projects.resume'     => 'Resume the slideshow',
+
+    'lightbox.label'         => 'Enlarged image',
+    'lightbox.close'         => 'Close',
+    'lightbox.prev'          => 'Previous image',
+    'lightbox.next'          => 'Next image',
+    'lightbox.open'          => 'Enlarge image: {alt}',
+    'lightbox.open_untitled' => 'Enlarge image {n}',
+    'lightbox.open_main'     => 'Enlarge the main image',
+    'lightbox.count'         => '{n} / {total}',
+    'lightbox.status'        => 'Image {n} of {total}',
+    'lightbox.status_alt'    => 'Image {n} of {total}: {alt}',
 
     'video.consent'  => 'This video is hosted on {provider}. Playing it here loads the {provider} player, which may set cookies.',
     'video.accept'   => 'Accept and play the video',

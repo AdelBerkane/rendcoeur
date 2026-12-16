@@ -24,11 +24,10 @@ return [
     'social.facebook'  => 'Rendcoeur sur Facebook (nouvel onglet)',
     'social.linkedin'  => 'Rendcoeur sur LinkedIn (nouvel onglet)',
 
-    // En-tête de page (pas en base). PLACEHOLDER : accroche et légende provisoires.
-    'hero.label'     => 'Présentation',
-    'hero.tagline'   => 'Fresques, collages, linogravure et broderie, entre tentacules et calligraphie.',
-    'hero.image_alt' => 'L’artiste accroupie devant sa fresque murale jaune : une main de Fatma entourée de tentacules.',
-    'hero.caption'   => 'Fresque, 2,9 × 2,3 m',
+    // En-tête de page : contenu en base (table heroes). hero.title sert quand le titre est vide ;
+    // la partie entre crochets est surlignée (marked()).
+    'hero.label' => 'Présentation',
+    'hero.title' => 'Rend[coeur0420]',
 
     // Sections
     'about.title'    => 'À propos',
@@ -41,6 +40,18 @@ return [
     'projects.main_image' => 'Image principale : {alt}',
     'projects.pause'      => 'Mettre en pause le défilement',
     'projects.resume'     => 'Reprendre le défilement',
+
+    // Visionneuse des images d'un projet. lightbox.count / status / status_alt sont lues par main.js (#i18n).
+    'lightbox.label'         => 'Image agrandie',
+    'lightbox.close'         => 'Fermer',
+    'lightbox.prev'          => 'Image précédente',
+    'lightbox.next'          => 'Image suivante',
+    'lightbox.open'          => 'Agrandir l’image : {alt}',
+    'lightbox.open_untitled' => 'Agrandir l’image {n}',
+    'lightbox.open_main'     => 'Agrandir l’image principale',
+    'lightbox.count'         => '{n} / {total}',
+    'lightbox.status'        => 'Image {n} sur {total}',
+    'lightbox.status_alt'    => 'Image {n} sur {total} : {alt}',
 
     // Vidéo : rien n'est chargé depuis la plateforme sans l'accord du visiteur.
     'video.consent'  => 'Cette vidéo est hébergée sur {provider}. La lire ici charge le lecteur de {provider}, qui peut déposer des cookies.',

@@ -8,6 +8,7 @@ use Core\Database;
 use Core\Lang;
 use Models\AdminTable;
 use Models\BiographyModel;
+use Models\HeroModel;
 use Models\ImageModel;
 use Models\ProjectModel;
 use Models\VideoModel;
@@ -19,14 +20,14 @@ use Models\VideoModel;
  * Formes de définition gérées :
  * - liste classique (ajout, suppression ; 'position' → ordre réglable) ;
  * - 'single' => true : une seule ligne, créée au premier enregistrement, jamais supprimée ;
- * - 'key' + 'langs' : un élément par langue (videos) ; un bloc facultatif enregistré sans ses champs
- *   obligatoires supprime sa ligne ;
+ * - 'key' + 'langs' : un élément par langue (videos), jamais supprimé : un champ vide est enregistré à NULL ;
  * - 'image' => true : une image (fkid__image) ; 'images' => [...] : images ordonnées par table de liaison.
  */
 final class EditService
 {
     /** Liste blanche des tables modifiables : nom envoyé par le formulaire => modèle. */
     public const TABLES = [
+        'heroes'      => HeroModel::class,
         'biographies' => BiographyModel::class,
         'projects'    => ProjectModel::class,
         'videos'      => VideoModel::class,
@@ -261,11 +262,8 @@ final class EditService
     // Validation
     // ---------------------------------------------------------------
 
-    /**
-     * Champs de la définition → [colonne => valeur]. Erreurs indexées par colonne (title_fr, title_en…).
-     * $optional : 'required' ignoré (bloc facultatif d'une langue).
-     */
-    private function validateFields(array $def, array $post, array &$errors, bool $optional = false): array
+    /** Champs de la définition → [colonne => valeur]. Erreurs indexées par colonne (title_fr, title_en…). */
+    private function validateFields(array $def, array $post, array &$errors): array
     {
         $data = [];
         foreach ($def['fields'] as $name => $field) {
@@ -275,7 +273,7 @@ final class EditService
 
             foreach ($columns as $lang => $column) {
                 // « required » ne vaut que pour le français ; l'anglais est toujours facultatif.
-                $required = !$optional && !empty($field['required']) && $lang === Lang::DEFAULT;
+                $required = !empty($field['required']) && $lang === Lang::DEFAULT;
                 [$value, $error] = $this->cleanValue($field, $post[$column] ?? null, $required);
                 $data[$column] = $value;
                 if ($error !== null) {
@@ -401,34 +399,14 @@ final class EditService
 
     private function saveByKey(array $def, string $key, array $post): array
     {
-        $lang = $def['langs'][$key] ?? null;
-        if ($lang === null) {
+        if (!isset($def['langs'][$key])) {
             throw new NotFoundException();
         }
-        $optional = empty($lang['required']);
 
+        // Un champ vide est enregistré à NULL et la ligne est gardée (ex. vidéo sans lien : le titre reste,
+        // la page de cette langue n'a pas de vidéo propre, voir VideoModel::get()).
         $errors = [];
-        $data = $this->validateFields($def, $post, $errors, $optional);
-
-        // Bloc facultatif envoyé sans ses champs obligatoires : la ligne est supprimée (repli sur le français).
-        // Décidé sur la saisie, pas sur la valeur nettoyée : un lien invalide reste une erreur, pas un retrait.
-        $requiredColumns = array_keys(array_filter($def['fields'], fn(array $f): bool => !empty($f['required'])));
-        $empty = $requiredColumns && !array_filter(
-            $requiredColumns,
-            fn(string $column): bool => self::trim(is_string($post[$column] ?? null) ? $post[$column] : '') !== ''
-        );
-        if ($optional && $empty) {
-            AdminTable::deleteBy($def, $def['key'], $key);
-            return ['key' => $key, 'message' => $lang['label'] . ' retirée : la page de cette langue montre la vidéo française.'];
-        }
-        if ($optional) {
-            // Les champs obligatoires reprennent effet dès que le bloc est rempli.
-            foreach ($requiredColumns as $column) {
-                if ($data[$column] === null && !isset($errors[$column])) {
-                    $errors[$column] = 'Ce champ est obligatoire.';
-                }
-            }
-        }
+        $data = $this->validateFields($def, $post, $errors);
         if ($errors) {
             throw new ValidationException($errors, 'Rien n’a été enregistré : corrigez les champs indiqués.');
         }

@@ -20,7 +20,6 @@ $uid ??= $table . '-' . ($key !== '' ? $key : 'nouveau');
 $byLang = isset($def['key']);
 $single = !empty($def['single']);
 $langBlock = $byLang ? $def['langs'][$key] : null;
-$optional = $byLang && empty($langBlock['required']);
 $deletable = !$byLang && !$single && $key !== '';
 $movable = isset($def['position']) && $key !== '';
 
@@ -74,7 +73,7 @@ $langSuffix = static fn(string $lang): string => ' (' . strtoupper($lang) . ')';
             foreach ($columns as $lang => $column):
                 $id = $uid . '-' . $column;
                 $label = $field['label'] . ($lang !== '' ? $langSuffix($lang) : '');
-                $required = !empty($field['required']) && ($lang === '' || $lang === Lang::DEFAULT) && !$optional;
+                $required = !empty($field['required']) && ($lang === '' || $lang === Lang::DEFAULT);
                 $value = $row[$column] ?? null;
                 $help = $lang === '' || $lang === Lang::DEFAULT
                     ? ($field['help'] ?? null)

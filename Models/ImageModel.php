@@ -5,7 +5,7 @@ namespace Models;
 use Core\Database;
 
 /**
- * Table images, partagée par les tables de contenu (aujourd'hui project_images).
+ * Table images, partagée par les tables de contenu (aujourd'hui project_images et heroes).
  * Quand une nouvelle table référence images, l'ajouter aux deux méthodes ci-dessous.
  */
 final class ImageModel
@@ -14,14 +14,15 @@ final class ImageModel
     public static function countReferences(int $id): int
     {
         $row = Database::fetch(
-            'select count(*) as n from project_images where fkid__image = :id',
-            ['id' => $id]
+            'select (select count(*) from project_images where fkid__image = :project)
+                  + (select count(*) from heroes where fkid__image = :hero) as n',
+            ['project' => $id, 'hero' => $id]
         );
         return (int) ($row['n'] ?? 0);
     }
 
     /**
-     * Le fichier est-il encore utilisé par une image liée à un projet ?
+     * Le fichier est-il encore utilisé par une image liée à un projet ou à l'en-tête ?
      * À vérifier avant de supprimer un fichier du disque (après commit).
      */
     public static function pathInUse(string $path): bool
@@ -30,9 +31,13 @@ final class ImageModel
             'select exists(
                  select 1 from images i
                  join project_images pi on pi.fkid__image = i.id__image
-                 where i.path = :path
+                 where i.path = :project
+             ) or exists(
+                 select 1 from images i
+                 join heroes h on h.fkid__image = i.id__image
+                 where i.path = :hero
              ) as used',
-            ['path' => $path]
+            ['project' => $path, 'hero' => $path]
         );
         return (bool) ($row['used'] ?? false);
     }

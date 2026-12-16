@@ -14,7 +14,12 @@ $current = Lang::get();
 $social = social_links();
 
 // Chaînes dont le JavaScript a besoin (voir assets/js/main.js).
-$jsStrings = ['videoTitle' => t('video.title')];
+$jsStrings = [
+    'videoTitle'        => t('video.title'),
+    'lightboxCount'     => t('lightbox.count'),
+    'lightboxStatus'    => t('lightbox.status'),
+    'lightboxStatusAlt' => t('lightbox.status_alt'),
+];
 ?>
 <!doctype html>
 <html lang="<?= e(Lang::get()) ?>">

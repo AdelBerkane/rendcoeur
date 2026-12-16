@@ -43,6 +43,17 @@ function paragraphs(?string $text): string
     return $html;
 }
 
+/**
+ * Texte d'une ligne dont une partie est surlignée : la première paire de crochets devient
+ * <span class="mark">…</span>. « Rend[coeur0420] » → Rend<span class="mark">coeur0420</span>.
+ * Sans crochets, le texte s'affiche tel quel. Le texte est échappé avant (les crochets ne sont pas touchés par e()).
+ */
+function marked(?string $text): string
+{
+    $html = e($text);
+    return preg_replace('/\[([^\[\]]+)\]/u', '<span class="mark">$1</span>', $html, 1) ?? $html;
+}
+
 /** Chemin relatif à la racine web → URL absolue encodée. */
 function asset_url(string $path): string
 {
